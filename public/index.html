@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>USMAN Free — Pair Dashboard</title>
+    <meta name="theme-color" content="#6c5ce7">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            black: '#05070c', dark: '#0b0f18', card: '#111726', border: '#1e2a44',
+                            purple: '#6c5ce7', cyan: '#00f3ff', magenta: '#a29bfe', neon: '#39ff14'
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { color-scheme: dark; }
+        body { background: #05070c; color: #94a3b8; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body::before {
+            content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: linear-gradient(rgba(108,92,231,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108,92,231,0.05) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse 95% 75% at 50% 0%, black 25%, transparent 78%);
+        }
+        body::after {
+            content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: radial-gradient(620px 320px at 10% -5%, rgba(108,92,231,0.12), transparent 60%),
+                radial-gradient(620px 320px at 92% 105%, rgba(0,243,255,0.06), transparent 60%);
+        }
+        .glass { background: rgba(13,18,30,0.78); backdrop-filter: blur(16px); }
+        .logo-ring {
+            padding: 2.5px; border-radius: 14px;
+            background: conic-gradient(from 0deg, #6c5ce7, #a29bfe, #00f3ff, #6c5ce7);
+            animation: hue 8s linear infinite;
+            box-shadow: 0 0 20px rgba(108,92,231,0.45);
+        }
+        .logo-core {
+            width: 38px; height: 38px; border-radius: 12px; background: #05070c;
+            display: flex; align-items: center; justify-content: center; font-size: 16px;
+        }
+        @keyframes hue { to { filter: hue-rotate(360deg); } }
+        .code-box { letter-spacing: 0.3em; text-shadow: 0 0 18px rgba(108,92,231,0.6); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; animation: pulse 1.6s ease-in-out infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.45} }
+        input:focus { outline: none; box-shadow: 0 0 0 2px rgba(108,92,231,0.5); }
+    </style>
+</head>
+<body class="min-h-screen relative">
+<div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md mb-8">
+        <div class="flex items-center gap-3">
+            <div class="logo-ring"><div class="logo-core">⚡</div></div>
+            <div>
+                <h1 class="font-orbitron text-xl sm:text-2xl font-bold text-white tracking-wider">
+                    USMAN <span class="text-cyber-purple">FREE</span>
+                </h1>
+                <p class="text-xs text-slate-400 font-mono">Multi-Session • Pair Dashboard</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full max-w-md glass rounded-2xl border border-cyber-border shadow-2xl overflow-hidden">
+        <div class="p-6 sm:p-8">
+            <div id="statusBadge" class="flex items-center gap-2 mb-6 text-sm">
+                <span class="status-dot bg-slate-500"></span>
+                <span id="statusText" class="font-mono text-slate-400">Ready to pair</span>
+            </div>
+
+            <div id="formSection">
+                <label class="block text-xs font-mono text-slate-400 mb-2 uppercase tracking-wide">
+                    WhatsApp Number (country code)
+                </label>
+                <div class="relative mb-5">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-mono">+</span>
+                    <input id="phoneInput" type="tel" inputmode="numeric" placeholder="923001234567"
+                        class="w-full bg-cyber-dark border border-cyber-border rounded-xl py-3.5 pl-9 pr-4 text-white font-mono placeholder:text-slate-600 focus:border-cyber-purple transition" />
+                </div>
+                <button id="pairBtn" onclick="startPair()"
+                    class="w-full py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-cyber-purple to-indigo-500 hover:from-indigo-500 hover:to-cyber-purple transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-link"></i> Get Pairing Code
+                </button>
+            </div>
+
+            <div id="codeSection" class="hidden">
+                <div class="text-center mb-4">
+                    <p class="text-xs font-mono text-slate-400 mb-1 uppercase">Your Pairing Code</p>
+                    <div id="pairCode" class="code-box font-orbitron text-3xl sm:text-4xl font-bold text-cyber-purple py-4 select-all">----</div>
+                    <p class="text-xs text-slate-500">Expires in ~3 minutes • Custom prefix applied</p>
+                </div>
+                <div class="bg-cyber-dark/80 rounded-xl p-4 border border-cyber-border mb-5 text-sm">
+                    <p class="font-semibold text-slate-300 mb-2"><i class="fa-brands fa-whatsapp text-green-400 mr-1"></i> How to link</p>
+                    <ol class="list-decimal list-inside text-slate-400 space-y-1.5 text-xs">
+                        <li>Open WhatsApp on that phone</li>
+                        <li>Settings → Linked Devices</li>
+                        <li>Link a Device → Link with phone number</li>
+                        <li>Enter the 8-character code above</li>
+                    </ol>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="copyCode()" class="flex-1 py-3 rounded-xl border border-cyber-border bg-cyber-dark text-sm text-slate-200 hover:border-cyber-purple transition flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i> Copy
+                    </button>
+                    <button onclick="resetForm()" class="flex-1 py-3 rounded-xl border border-cyber-border bg-cyber-dark text-sm text-slate-200 hover:border-slate-500 transition">
+                        New Number
+                    </button>
+                </div>
+            </div>
+
+            <div id="connectedSection" class="hidden text-center py-4">
+                <div class="text-5xl mb-3">✅</div>
+                <h3 class="font-orbitron text-lg text-cyber-neon mb-1">Connected</h3>
+                <p id="connectedPhone" class="font-mono text-sm text-slate-400"></p>
+            </div>
+
+            <div id="errorSection" class="hidden mt-4">
+                <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-sm text-red-300">
+                    <i class="fa-solid fa-circle-exclamation mr-2"></i><span id="errorText">Error</span>
+                </div>
+                <button onclick="resetForm()" class="mt-3 w-full py-2.5 text-sm text-slate-400 hover:text-white">Try again</button>
+            </div>
+        </div>
+        <div class="px-6 py-3 border-t border-cyber-border/60 bg-black/20 text-center">
+            <p class="text-[11px] font-mono text-slate-500">Custom Pair Code • USMAN Free Bot</p>
+        </div>
+    </div>
+    <p class="mt-6 text-xs text-slate-600 font-mono">Edit PAIR_CODE_PREFIX in .env to change the code name</p>
+</div>
+
+<script>
+let pollTimer = null;
+
+function setStatus(text, color) {
+    const map = { slate:'bg-slate-500', yellow:'bg-amber-400', green:'bg-emerald-400', red:'bg-red-400', purple:'bg-cyber-purple' };
+    document.getElementById('statusText').textContent = text;
+    document.querySelector('#statusBadge .status-dot').className = 'status-dot ' + (map[color] || map.slate);
+}
+function show(id) {
+    ['formSection','codeSection','connectedSection','errorSection'].forEach(s => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
+    });
+}
+
+async function startPair() {
+    const phone = (document.getElementById('phoneInput').value || '').replace(/\D/g, '');
+    if (phone.length < 10 || phone.length > 15) {
+        showError('Valid number with country code required (10–15 digits)');
+        return;
+    }
+    const btn = document.getElementById('pairBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+    setStatus('Requesting code...', 'yellow');
+    try {
+        const res = await fetch('/api/pair', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ number: phone })
+        });
+        const data = await res.json();
+        if (!data.success && !data.status) {
+            showError(data.message || data.error || 'Failed');
+            return;
+        }
+        if (data.code || data.data?.code) {
+            const code = data.code || data.data.code;
+            document.getElementById('pairCode').textContent = String(code).match(/.{1,4}/g)?.join('-') || code;
+            setStatus('Code ready', 'purple');
+            show('codeSection');
+        }
+        pollStatus(phone);
+    } catch (e) {
+        showError(e.message || 'Network error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-link"></i> Get Pairing Code';
+    }
+}
+
+function pollStatus(phone) {
+    if (pollTimer) clearInterval(pollTimer);
+    let n = 0;
+    pollTimer = setInterval(async () => {
+        n++;
+        try {
+            const res = await fetch('/api/code/' + phone);
+            const data = await res.json();
+            if (data.code) {
+                document.getElementById('pairCode').textContent = String(data.code).match(/.{1,4}/g)?.join('-') || data.code;
+                setStatus('Code ready', 'purple');
+                show('codeSection');
+            }
+            if (data.status === 'connected') {
+                clearInterval(pollTimer);
+                document.getElementById('connectedPhone').textContent = '+' + phone;
+                setStatus('Connected', 'green');
+                show('connectedSection');
+            }
+            if (n > 45) { clearInterval(pollTimer); showError('Timeout — try again'); }
+        } catch {}
+    }, 1000);
+}
+
+function showError(msg) {
+    document.getElementById('errorText').textContent = msg;
+    setStatus('Error', 'red');
+    show('errorSection');
+    if (pollTimer) clearInterval(pollTimer);
+}
+function resetForm() {
+    if (pollTimer) clearInterval(pollTimer);
+    document.getElementById('phoneInput').value = '';
+    setStatus('Ready to pair', 'slate');
+    show('formSection');
+}
+function copyCode() {
+    const code = document.getElementById('pairCode').textContent.replace(/-/g, '');
+    navigator.clipboard.writeText(code).then(() => {
+        const b = event.currentTarget;
+        const o = b.innerHTML;
+        b.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => b.innerHTML = o, 1500);
+    });
+}
+document.getElementById('phoneInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') startPair(); });
+</script>
+</body>
+</html>
